@@ -105,18 +105,18 @@ policy / memory / default). Chart focus-vs-context is a **fourth**, narrow axis.
 
 | Token | Hex | Role |
 |---|---|---|
-| `--navy` | `#0e2a47` | Deep chrome, question bubbles, admin mark |
-| `--navy-2` | `#14375c` | Elevated navy |
-| `--navy-3` | `#1b436e` | Navy interactive |
-| `--teal` | `#0b7a70` | Primary brand, primary action |
-| `--teal-d` | `#09675f` | Brand hover / emphasis |
-| `--teal-l` | `#e7f6f2` | Brand soft fill |
-| `--bg` | `#f4f6fa` | Page ground |
+| `--navy` | `#0b1526` | Deep chrome, question bubbles, admin mark |
+| `--navy-2` | `#16233a` | Elevated navy |
+| `--navy-3` | `#22334e` | Navy interactive |
+| `--teal` | `#2563eb` | Primary brand, primary action |
+| `--teal-d` | `#1d4ed8` | Brand hover / emphasis |
+| `--teal-l` | `#e8f0ff` | Brand soft fill |
+| `--bg` | `#f5f7fb` | Page ground |
 | `--card` | `#ffffff` | Surface |
-| `--card-2` | `#f8fafc` | Nested surface |
-| `--border` | `#e2e8f0` | Hairline |
-| `--ink` | `#1f2937` | Body text |
-| `--muted` | `#5b6b81` | Secondary text |
+| `--card-2` | `#f6f8fc` | Nested surface |
+| `--border` | `#e2e8f2` | Hairline |
+| `--ink` | `#0b1526` | Body text |
+| `--muted` | `#52627a` | Secondary text |
 
 The teal ramp and `--muted` are **contrast-derived, not aesthetic**. The
 original brand teal `#0d9488` measures 3.74:1 on `--card` and 3.46:1 on
@@ -147,14 +147,14 @@ dependency"; a font request to Google is a brand lie.
 
 | Token | Size |
 |---|---|
-| `--fs-xs` | 11px |
-| `--fs-sm` | 12.5px |
+| `--fs-xs` | 11.5px |
+| `--fs-sm` | 13px |
 | `--fs-md` | 14px |
 | `--fs-lg` | 15px |
-| `--fs-xl` | 18px |
-| `--fs-2xl` | 21px |
-| `--radius` | 12px |
-| `--radius-sm` | 8px |
+| `--fs-xl` | 19px |
+| `--fs-2xl` | 24px |
+| `--radius` | 18px |
+| `--radius-sm` | 12px |
 | `--radius-pill` | 999px |
 
 Spacing uses an 4px base: 4 / 8 / 12 / 16 / 20 / 24 / 32.
@@ -167,14 +167,14 @@ for reading a SELECT list against near-black.
 
 | Token | Hex | Role |
 |---|---|---|
-| `--sql-bg` | `#0d1117` | Code ground |
-| `--sql-text` | `#e6edf3` | Base text / identifiers |
-| `--sql-keyword` | `#79c0ff` | SELECT, FROM, WHERE, TOP, AS, DESC |
-| `--sql-number` | `#e3b341` | Literals |
-| `--sql-function` | `#d2a8ff` | SUM, COUNT, … |
-| `--sql-string` | `#a5d6ff` | Quoted strings |
-| `--sql-operator` | `#8b949e` | `=`, `<`, punctuation |
-| `--sql-comment` | `#8b949e` | Comments (italic) |
+| `--sql-bg` | `#f7f9fd` | Code ground |
+| `--sql-text` | `#1c2740` | Base text / identifiers |
+| `--sql-keyword` | `#1d4ed8` | SELECT, FROM, WHERE, TOP, AS, DESC |
+| `--sql-number` | `#8a5a00` | Literals |
+| `--sql-function` | `#6d28d9` | SUM, COUNT, … |
+| `--sql-string` | `#0f766e` | Quoted strings |
+| `--sql-operator` | `#64748b` | `=`, `<`, punctuation |
+| `--sql-comment` | `#5b6b82` | Comments (italic) |
 
 **Prettify + highlight pipeline (display only) — `web/js/sql-display.js`:**
 

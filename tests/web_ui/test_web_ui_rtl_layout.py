@@ -214,15 +214,27 @@ class TestControlsAreLargeEnoughToHit:
     """
 
     def test_the_interpret_toggle_has_an_explicit_hit_area(self):
-        rule = _rule(r"\.ask-toggle") or _rule(r"\.check")
+        # The toggle is now a single <button class="interpret-btn"> (state in
+        # aria-pressed) instead of a checkbox inside a label, so the rule that
+        # carries its hit area is the button's own. The requirement is
+        # unchanged: an explicit target of at least 24px, never whatever the
+        # content happens to measure.
+        rule = (
+            _rule(r"\.interpret-btn")
+            or _rule(r"\.ask-toggle")
+            or _rule(r"\.check")
+        )
         assert rule is not None, (
-            "the interpretation toggle's label has no style rule at all, so "
-            "its hit area is whatever a 13px native checkbox happens to be"
+            "the interpretation toggle has no style rule at all, so "
+            "its hit area is whatever its content happens to measure"
         )
         assert re.search(r"min-(height|block-size)\s*:\s*(2[4-9]|[3-9]\d)px", rule), (
-            "the toggle label declares no min-height >= 24px. Measured 81x20 "
-            "on the shipping UI; the wrapping label must carry the padding "
-            "because a 13px native checkbox is never the target on its own"
+            "the toggle declares no min-height >= 24px; its own rule must "
+            "carry the hit area because the icon and the word inside it are "
+            "never the target on their own"
+        )
+        assert re.search(r"min-(width|inline-size)\s*:\s*(2[4-9]|[3-9]\d)px", rule), (
+            "the toggle declares no min-width >= 24px"
         )
 
 

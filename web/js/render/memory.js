@@ -102,15 +102,9 @@ function el(tag, className, text) {
 
 function renderRememberedSection(entries, handlers) {
   const section = el("section", "memory-section");
-  section.appendChild(el("h3", "memory-section-title", "آنچه به خاطر سپرده شده"));
 
   const list = entries || [];
   if (list.length === 0) {
-    section.appendChild(el(
-      "p", "memory-empty",
-      "هنوز چیزی به خاطر سپرده نشده — از کنار هر مفروضهٔ قابل‌ویرایش، «به خاطر بسپار» را بزنید، " +
-      "یا یکی از فیلدهای زیر را مستقیماً تنظیم کنید.",
-    ));
     return section;
   }
 
@@ -159,9 +153,65 @@ function renderRememberedSection(entries, handlers) {
   return section;
 }
 
+/** Builds the value control for one rememberable field: a select when the
+ *  field has a closed option set, otherwise a text input. */
+function buildRememberableControl(r, isEn) {
+  let control;
+  if (r.options && r.options.length > 0) {
+    control = document.createElement("select");
+    const blank = document.createElement("option");
+    blank.value = "";
+    blank.textContent = isEn ? "Select" : "— انتخاب کنید —";
+    control.appendChild(blank);
+    for (const opt of r.options) {
+      const o = document.createElement("option");
+      o.value = opt;
+      o.textContent = opt;
+      control.appendChild(o);
+    }
+  } else {
+    control = document.createElement("input");
+    control.type = "text";
+    if (r.max_length) control.maxLength = r.max_length;
+  }
+  control.className = "memory-rememberable-input";
+  control.setAttribute("aria-label", `مقدار برای ${r.field || r.key}`);
+  return control;
+}
+
+/** Builds one rememberable row: label, control, inline error and save button. */
+function buildRememberableRow(r, handlers, isEn) {
+  const row = el("div", "memory-rememberable-row");
+  row.dataset.key = r.key;
+  row.appendChild(el("span", "memory-rememberable-field", r.field || r.key));
+
+  const control = buildRememberableControl(r, isEn);
+  row.appendChild(control);
+
+  const errorEl = el("span", "memory-rememberable-error");
+  row.appendChild(errorEl);
+
+  const saveBtn = document.createElement("button");
+  saveBtn.type = "button";
+  saveBtn.className = "memory-save-btn";
+  saveBtn.textContent = isEn ? "Save" : "ذخیره";
+  saveBtn.addEventListener("click", () => {
+    const val = control.value;
+    const check = validateMemoryValue(val, r);
+    if (!check.ok) {
+      errorEl.textContent = check.error;
+      return;
+    }
+    errorEl.textContent = "";
+    if (handlers.onSetValue) handlers.onSetValue(r.key, val, errorEl);
+  });
+  row.appendChild(saveBtn);
+  return row;
+}
+
 function renderRememberableSection(rememberable, handlers) {
   const section = el("section", "memory-section");
-  section.appendChild(el("h3", "memory-section-title", "آنچه قابل‌به‌خاطرسپردن است"));
+  const isEn = document.documentElement && document.documentElement.lang === "en";
 
   const list = rememberable || [];
   if (list.length === 0) {
@@ -170,52 +220,7 @@ function renderRememberableSection(rememberable, handlers) {
   }
 
   for (const r of list) {
-    const row = el("div", "memory-rememberable-row");
-    row.dataset.key = r.key;
-    row.appendChild(el("span", "memory-rememberable-field", r.field || r.key));
-
-    let control;
-    if (r.options && r.options.length > 0) {
-      control = document.createElement("select");
-      const blank = document.createElement("option");
-      blank.value = "";
-      blank.textContent = "— انتخاب کنید —";
-      control.appendChild(blank);
-      for (const opt of r.options) {
-        const o = document.createElement("option");
-        o.value = opt;
-        o.textContent = opt;
-        control.appendChild(o);
-      }
-    } else {
-      control = document.createElement("input");
-      control.type = "text";
-      if (r.max_length) control.maxLength = r.max_length;
-    }
-    control.className = "memory-rememberable-input";
-    control.setAttribute("aria-label", `مقدار برای ${r.field || r.key}`);
-    row.appendChild(control);
-
-    const errorEl = el("span", "memory-rememberable-error");
-    row.appendChild(errorEl);
-
-    const saveBtn = document.createElement("button");
-    saveBtn.type = "button";
-    saveBtn.className = "memory-save-btn";
-    saveBtn.textContent = "ذخیره";
-    saveBtn.addEventListener("click", () => {
-      const val = control.value;
-      const check = validateMemoryValue(val, r);
-      if (!check.ok) {
-        errorEl.textContent = check.error;
-        return;
-      }
-      errorEl.textContent = "";
-      if (handlers.onSetValue) handlers.onSetValue(r.key, val, errorEl);
-    });
-    row.appendChild(saveBtn);
-
-    section.appendChild(row);
+    section.appendChild(buildRememberableRow(r, handlers, isEn));
   }
   return section;
 }

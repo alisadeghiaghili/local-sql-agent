@@ -62,6 +62,11 @@ function $() {{ return {{ appendChild() {{}} }}; }}
 const document = {{ getElementById: () => null }};
 function scrollIntoViewMaybeSmooth() {{}}
 function scrollSettledResultAboveComposer() {{}}
+// The page also parks the newest turn above the composer and refreshes the
+// conversation rail while an answer streams in. Neither affects what the card
+// is built from, which is all this check observes, so they are inert here.
+function scrollLatestTurnIntoView() {{}}
+function syncNavigator() {{}}
 function bumpActiveSessionMeta() {{}}
 function addTurn() {{}}
 function handleLiveError(err) {{ throw err; }}

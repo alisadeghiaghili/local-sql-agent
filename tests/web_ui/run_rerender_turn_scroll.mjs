@@ -38,6 +38,8 @@ const { calls, resetCalls, dom, rerenderTurn } = await import(pathToFileURL(modu
   assert.equal(calls.cleared, 1, "the empty-state placeholder is cleared, as before");
   assert.equal(calls.scrolled.length, 1, "the page is brought to the new answer");
   assert.equal(calls.scrolled[0], calls.appended[0].result, "to its result card");
+  assert.equal(calls.latest, 1, "and the newest turn is parked above the composer");
+  assert.equal(calls.navigator, 1, "and the conversation rail is told about the new card");
   console.log("[ok] a turn with no card is appended and scrolled to");
 }
 
@@ -49,6 +51,7 @@ const { calls, resetCalls, dom, rerenderTurn } = await import(pathToFileURL(modu
   rerenderTurn({ turn_id: "t_err" });
   assert.equal(calls.scrolled.length, 1);
   assert.equal(calls.scrolled[0], calls.appended[0], "to the card itself when there is no result");
+  assert.equal(calls.latest, 1, "the newest turn is still parked above the composer");
   dom.withResult = true;
   console.log("[ok] a new turn without a result card is scrolled to as a whole");
 }
@@ -62,6 +65,8 @@ const { calls, resetCalls, dom, rerenderTurn } = await import(pathToFileURL(modu
   assert.equal(replaced.length, 1, "the old card is replaced");
   assert.equal(calls.appended.length, 0, "nothing is appended");
   assert.equal(calls.scrolled.length, 0, "and the page does not move");
+  assert.equal(calls.latest, 0, "the newest turn is not re-parked either");
+  assert.equal(calls.navigator, 1, "but the rail still refreshes the card's dot");
   console.log("[ok] a turn with a card is replaced in place, without a scroll");
 }
 

@@ -77,6 +77,10 @@ _ICONS_IMPORT_IN_ASSUMPTIONS = re.compile(
 _ICONS_IMPORT_ALIASED = re.compile(
     r'^import \{ icon as svgIcon \} from "\.\./icons\.js";$', re.MULTILINE,
 )
+# turn.js draws the guard verdict's shield with the same icon helper, so the
+# staged copy must resolve it too -- an unrewritten "../icons.js" points ABOVE
+# the temp directory and Node refuses to load the module.
+_ICONS_IMPORT_IN_TURN = _ICONS_IMPORT_IN_ASSUMPTIONS
 _PIPELINE_IMPORT = re.compile(
     r'^import \{ renderPipeline, renderStageStrip \} from "\./pipeline\.js";$', re.MULTILINE
 )
@@ -137,6 +141,11 @@ def _prepare_copies(tmp_path: Path) -> Path:
         _SQL_DISPLAY_IMPORT_IN_TURN,
         'import { copySourceOfTruth, displaySqlForTurn, formatSqlForDisplay, highlightSql } from "./sql-display.mjs";',
         turn_src, "turn.js -> sql-display.js",
+    )
+    turn_src = _subn_or_fail(
+        _ICONS_IMPORT_IN_TURN,
+        'import { icon } from "./icons.mjs";',
+        turn_src, "turn.js -> icons.js",
     )
     assumptions_src = _subn_or_fail(
         _ICONS_IMPORT_IN_ASSUMPTIONS,

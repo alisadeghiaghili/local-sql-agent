@@ -242,11 +242,27 @@ class TestOptInContentStaysInTheMainFlow:
         src = turn_js.read_text(encoding="utf-8")
         assert "interpretation" in src, "the interpretation is no longer rendered"
 
-        drawer = re.search(r"(details|drawer)[\s\S]{0,1200}?interpretation", src, re.I)
-        assert drawer is None, (
+        # Locate the drawer by what the code does, not by the word "details":
+        # the card's per-language word tables list `details:` right beside
+        # `interpretation:`, and a proximity regex over the whole file reads
+        # that as the interpretation living in the drawer. The drawer is the
+        # span from its creation to the point it is appended to the card body;
+        # the interpretation must not be built or appended anywhere inside it.
+        start = src.find('const drawer = el("details"')
+        end = src.find("body.appendChild(tagLate(drawer))")
+        assert start != -1 and end > start, (
+            "could not find the details drawer's construction in turn.js; "
+            "update this locator instead of letting the check pass vacuously"
+        )
+        assert "interpretation" not in src[start:end].lower(), (
             "the interpretation renders inside the collapsed details drawer. "
             "Progressive disclosure applies to what the product chose to show, "
             "never to what the user explicitly requested"
+        )
+        # And it IS placed in the main flow, before the drawer is created.
+        main_flow = src[:start]
+        assert "turn.interpretation" in main_flow and "body.appendChild" in main_flow[main_flow.index("turn.interpretation"):], (
+            "the interpretation is no longer appended to the card's main flow"
         )
 
 

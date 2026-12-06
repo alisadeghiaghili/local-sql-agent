@@ -42,13 +42,15 @@ _HARNESS_MODULE_TEMPLATE = """\
 // not edit by hand. Embeds the REAL, unmodified `rerenderTurn` extracted
 // verbatim from web/js/main.js, wired to spies.
 
-export const calls = {{ appended: [], scrolled: [], cleared: 0 }};
+export const calls = {{ appended: [], scrolled: [], cleared: 0, latest: 0, navigator: 0 }};
 export const dom = {{ existing: new Map(), withResult: true }};
 
 export function resetCalls() {{
   calls.appended.length = 0;
   calls.scrolled.length = 0;
   calls.cleared = 0;
+  calls.latest = 0;
+  calls.navigator = 0;
 }}
 
 const document = {{ getElementById: (id) => dom.existing.get(id) || null }};
@@ -74,6 +76,12 @@ function $(id) {{
 function clearTranscriptEmptyState() {{ calls.cleared += 1; }}
 
 function scrollSettledResultAboveComposer(el) {{ calls.scrolled.push(el); }}
+
+// The page also parks the newest turn above the composer and refreshes the
+// conversation rail's dot for the card. Both are recorded so the runner can
+// check they fire for a new turn and (for the rail) for an in-place one.
+function scrollLatestTurnIntoView() {{ calls.latest += 1; }}
+function syncNavigator() {{ calls.navigator += 1; }}
 
 // ---- extracted verbatim from web/js/main.js ----------------------------
 {rerender_turn_src}
