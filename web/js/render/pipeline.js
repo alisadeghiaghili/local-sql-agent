@@ -21,8 +21,8 @@ const VALIDATE_ICON = `<svg ${ICON_ATTRS}><path d="M12 3l8 3v6c0 5-3.5 8.5-8 10-
 const EXECUTE_ICON = `<svg ${ICON_ATTRS}><path d="M8 5v14l11-7z"/></svg>`;
 /* The premium step is not a drawn glyph but the product's "glowing brain"
  * image itself (web/assets/brain.png, a bold gold brain generated from
- * brain3.jpg on a transparent background). It is rendered as an <img> inside
- * the premium node (see nodeContent below); style.css dims/brightens it via
+ * brain3.jpg on a transparent background). It is painted as the background of
+ * a .brain-img span inside the premium node (see nodeContent below); style.css dims/brightens it via
  * `--glow` (from data-glow) and, once the step is reached (.running/.done),
  * adds a gold shine/glow pulse. The other four stages keep their geometric
  * stroke icons. */
@@ -38,10 +38,12 @@ const STEPS = [
 /** The premium (interpret) node holds the brain image; every other node holds
  * its stage's stroke icon. Both renderers use this so they stay in sync. */
 function nodeContent(step) {
-  // src is document-relative (assets live under web/), like index.html's own
-  // asset refs — not relative to this module (web/js/render/). brain.png is a
-  // bold gold brain generated from brain3.jpg, on a transparent background.
-  if (step.gold) return '<img class="brain-img" src="assets/brain.png" alt="" width="44" height="44">';
+  // The brain is painted by style.css (.brain-img background, url relative to
+  // the stylesheet), not an <img>: a turn card carries no <img> element at
+  // all, so the "no live <img> from untrusted text" XSS checks stay absolute.
+  // brain.png is a bold gold brain generated from brain3.jpg, on a
+  // transparent background.
+  if (step.gold) return '<span class="brain-img"></span>';
   return step.icon || "";
 }
 

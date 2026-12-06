@@ -94,7 +94,12 @@ def test_main_js_builds_the_control_only_for_a_successful_answer() -> None:
 
 
 def _rule(css: str, selector: str) -> str:
-    match = re.search(re.escape(selector) + r"\s*\{([^}]*)\}", css, re.S)
+    # The selector may head a selector list (".confirm-toggle, .flag-shortcut
+    # { ... }"): the toggle and the flag shortcut share one box rule, and that
+    # rule is the one that applies to the toggle. A longer compound selector
+    # (".confirm-toggle:hover", ".confirm-toggle[aria-pressed=...]") never
+    # matches the bare one.
+    match = re.search(re.escape(selector) + r"(?![\w-])(?:\s*,\s*[^{},]+)*\s*\{([^}]*)\}", css, re.S)
     assert match, f"no rule for {selector}"
     return match.group(1)
 

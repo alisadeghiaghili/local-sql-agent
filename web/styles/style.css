@@ -1270,7 +1270,7 @@ input:focus, textarea:focus, select:focus {
     0 0 0 1px color-mix(in srgb, var(--premium-ring) calc(var(--premium-glow-soft) + 55% * var(--glow, 0)), transparent),
     0 0 calc(2px + var(--premium-glow-max) * var(--glow, 0)) color-mix(in srgb, var(--premium-glow) calc(10% + 60% * var(--glow, 0)), transparent);
 }
-.pipeline-step.is-gold .pipeline-node .brain-img { width: auto; height: 30px; }
+.pipeline-step.is-gold .pipeline-node .brain-img { width: 30px; height: 30px; }
 /* No blue "running" halo on the premium step — its gold ring carries the shine. */
 .pipeline-step.is-gold .pipeline-node::after { display: none; }
 
@@ -1396,7 +1396,7 @@ input:focus, textarea:focus, select:focus {
     0 0 0 1px color-mix(in srgb, #e0a52e calc(40% + 55% * var(--glow, 0)), transparent),
     0 0 calc(2px + 11px * var(--glow, 0)) color-mix(in srgb, #f5b52a calc(10% + 60% * var(--glow, 0)), transparent);
 }
-.stage-step.is-gold .stage-node .brain-img { width: auto; height: 28px; }
+.stage-step.is-gold .stage-node .brain-img { width: 28px; height: 28px; }
 /* No blue "running" halo on the premium step — its gold ring carries the shine. */
 .stage-step.is-gold .stage-node::after { display: none; }
 
@@ -1449,9 +1449,10 @@ input:focus, textarea:focus, select:focus {
 
 .stage-node .brain-img,
 .pipeline-node .brain-img {
+  /* A painted span, not an <img> (see nodeContent in render/pipeline.js).
+     The url is relative to this stylesheet; brain.png is square. */
   display: block;
-  height: auto;
-  object-fit: contain;
+  background: url("../assets/brain.png") center / contain no-repeat;
   /* brightness ramps min→max with --glow; sepia(--premium-depth) deepens the
      bright gold brain in LIGHT mode only, so it stays legible on white. */
   filter: sepia(calc(.4 * var(--premium-depth, 0)))
@@ -2035,31 +2036,37 @@ table.result-table tbody tr:hover { background: var(--accent-soft); }
 .confirm-toggle:hover { color: var(--status-good); border-color: color-mix(in srgb, var(--status-good) 55%, transparent); background: color-mix(in srgb, var(--status-good) 12%, var(--card)); }
 .confirm-toggle:focus-visible, .flag-shortcut:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .confirm-toggle[aria-pressed="true"] {
-  color: var(--status-good);
-  border-color: color-mix(in srgb, var(--status-good) 60%, transparent);
+  /* The pressed look is a tint PLUS a thicker border PLUS the corner check
+     badge — never colour alone. The extra border width is paid out of the
+     padding so the 40px circle keeps its box. The check badge (currentColor)
+     is --ink on the --status-good-bg tint, legible in both themes and distinct
+     from the green thumb. */
+  border-width: 2px;
+  padding-block: 0;
+  padding-inline: 0;
+  color: var(--ink);
+  border-color: var(--status-good);
   background:
     radial-gradient(120% 120% at 30% 18%, color-mix(in srgb, var(--status-good) 24%, transparent) 0%, transparent 60%),
-    color-mix(in srgb, var(--status-good) 13%, var(--card));
+    var(--status-good-bg);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--status-good) 14%, transparent), 0 6px 16px -6px color-mix(in srgb, var(--status-good) 45%, transparent);
 }
+.confirm-toggle[aria-pressed="true"]::before { background-color: var(--status-good); }
 .confirm-toggle:disabled { cursor: progress; opacity: .7; }
 .flag-shortcut:hover { color: var(--status-critical); border-color: color-mix(in srgb, var(--status-critical) 55%, transparent); background: color-mix(in srgb, var(--status-critical) 12%, var(--card)); }
 .flag-shortcut.is-flagged {
+  /* Same non-colour-alone treatment as the confirm toggle's pressed state. */
   border-width: 2px;
-  padding-block: 5px;
-  padding-inline: 12px;
-  border-color: var(--status-critical);
-  background: var(--status-critical-bg);
+  padding-block: 0;
+  padding-inline: 0;
   color: var(--ink);
-}
-.flag-shortcut.is-flagged {
-  color: var(--status-critical);
-  border-color: color-mix(in srgb, var(--status-critical) 60%, transparent);
+  border-color: var(--status-critical);
   background:
     radial-gradient(120% 120% at 30% 18%, color-mix(in srgb, var(--status-critical) 24%, transparent) 0%, transparent 60%),
-    color-mix(in srgb, var(--status-critical) 13%, var(--card));
+    var(--status-critical-bg);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--status-critical) 14%, transparent), 0 6px 16px -6px color-mix(in srgb, var(--status-critical) 45%, transparent);
 }
+.flag-shortcut.is-flagged::before { background-color: var(--status-critical); }
 /* The badge lights up only in the active state — the non-colour signal. */
 .confirm-toggle[aria-pressed="true"]::after, .flag-shortcut.is-flagged::after {
   opacity: 1;

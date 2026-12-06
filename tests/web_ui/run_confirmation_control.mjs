@@ -6,7 +6,8 @@
 // wins" scenario, the real web/js/render/feedback.js) via caller-supplied
 // byte-identical copies renamed to `.mjs`, under a MINIMAL DOM shim covering
 // only what those modules call: createElement, appendChild, className /
-// dataset / textContent as plain properties, setAttribute / getAttribute,
+// dataset as plain properties, textContent aggregated over the children,
+// setAttribute / getAttribute,
 // addEventListener and a synchronous click() dispatch that awaits each
 // (async) listener. Same approach as run_feedback_control.mjs.
 //
@@ -47,6 +48,18 @@ class FakeElement {
         self.className = [...set].join(" ");
       },
     };
+  }
+
+  // textContent aggregates the children's text, as the real DOM does: the
+  // control keeps its label in child spans (visually hidden, so the face can
+  // be an icon), and the accessible name is still the button's whole text.
+  // Assigning it replaces the children, also as the real DOM does.
+  get textContent() {
+    return this._text + this.children.map((c) => c.textContent).join("");
+  }
+  set textContent(value) {
+    this.children = [];
+    this._text = String(value);
   }
 
   appendChild(child) {
