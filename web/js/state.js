@@ -34,11 +34,11 @@ export const state = {
   // (a stray test, say) still gets a syntactically valid URL rather than
   // an empty string.
   baseUrl: "http://localhost:8000",
-  // Dark-first: the product's identity is the dark analytics workspace
-  // (see DESIGN.md §4.2). "system" is still a first-class choice in the
-  // account menu; it is simply no longer the way an analyst with no saved
-  // preference lands.
-  theme: "dark", // "system" | "light" | "dark"
+  // Follow the OS by default: DESIGN-INVARIANTS.md §12 records the theme
+  // question as decided -- "prefers-color-scheme decides, as it does today" --
+  // so an analyst with no saved preference keeps what they had. Light and
+  // dark remain explicit choices in the account menu.
+  theme: "system", // "system" | "light" | "dark"
   lang: "fa", // "fa" | "en" — chrome only; questions may be either
   sessionId: null,
   sessions: [], // SessionSummary[] — the conversation-list sidebar's index
