@@ -647,6 +647,13 @@ input:focus, textarea:focus, select:focus {
   background: transparent;
   cursor: pointer;
   padding: 3px 6px;
+  /* An explicit hit area (WCAG 2.5.8 target size, minimum 24px): the button's
+     own content is a 22px icon plus a word, so without a floor its target is
+     whatever that content happens to measure. */
+  min-block-size: 32px;
+  min-inline-size: 32px;
+  box-sizing: border-box;
+  justify-content: center;
   transition: filter var(--dur) var(--ease),
               background var(--dur) var(--ease),
               border-color var(--dur) var(--ease);

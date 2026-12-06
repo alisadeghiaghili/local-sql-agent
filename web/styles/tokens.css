@@ -82,7 +82,8 @@
   --sql-function: #6d28d9;
   --sql-string: #0f766e;
   --sql-operator: #64748b;
-  --sql-comment: #94a3b8;
+  /* Comments are text: 5.15:1 on --sql-bg, above the WCAG 1.4.3 floor. */
+  --sql-comment: #5b6b82;
   --sql-border: #e2e8f2;
 
   /* ── Status: facts about the system, never brand ─────────────────── */
@@ -212,7 +213,8 @@
     --sql-function: #c4a7f7;
     --sql-string: #7fd1b9;
     --sql-operator: #8c9cb5;
-    --sql-comment: #64748b;
+    /* 5.55:1 on --sql-bg. */
+  --sql-comment: #7a8aa3;
     --sql-border: #16243a;
 
     --status-good: #34d399;
@@ -311,7 +313,8 @@
   --sql-function: #c4a7f7;
   --sql-string: #7fd1b9;
   --sql-operator: #8c9cb5;
-  --sql-comment: #64748b;
+  /* 5.55:1 on --sql-bg. */
+  --sql-comment: #7a8aa3;
   --sql-border: #16243a;
 
   --status-good: #34d399;
