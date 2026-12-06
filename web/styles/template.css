@@ -28,19 +28,19 @@ body {
   background-repeat: no-repeat;
 }
 
-:root[data-theme="dark"] body,
-:root:not([data-theme="light"]) body {
+:root[data-theme="dark"] body {
   background-image:
     radial-gradient(70% 55% at 50% -12%, rgba(37, 99, 235, .26) 0%, transparent 62%),
     radial-gradient(55% 45% at 96% 4%, rgba(50, 197, 255, .10) 0%, transparent 60%),
     radial-gradient(60% 50% at 0% 100%, rgba(37, 99, 235, .10) 0%, transparent 65%);
 }
-
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) body {
+/* "System" follows the OS: the dark treatment applies only when the OS is dark. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) body {
     background-image:
-      radial-gradient(90% 60% at 50% -10%, var(--accent-soft) 0%, transparent 60%),
-      radial-gradient(60% 50% at 100% 100%, var(--accent-soft) 0%, transparent 65%);
+      radial-gradient(70% 55% at 50% -12%, rgba(37, 99, 235, .26) 0%, transparent 62%),
+      radial-gradient(55% 45% at 96% 4%, rgba(50, 197, 255, .10) 0%, transparent 60%),
+      radial-gradient(60% 50% at 0% 100%, rgba(37, 99, 235, .10) 0%, transparent 65%);
   }
 }
 
@@ -143,8 +143,11 @@ body {
   color: var(--accent);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 10px 24px -18px var(--accent-bright);
 }
-:root[data-theme="dark"] .rail-btn.is-active,
-:root:not([data-theme="light"]) .rail-btn.is-active { color: var(--accent-bright); }
+:root[data-theme="dark"] .rail-btn.is-active { color: var(--accent-bright); }
+/* "System" follows the OS: the dark treatment applies only when the OS is dark. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .rail-btn.is-active { color: var(--accent-bright); }
+}
 
 .rail-foot {
   margin-block-start: auto;
@@ -154,10 +157,13 @@ body {
   align-items: center;
 }
 .rail-foot .icon-moon { display: none; }
-:root[data-theme="dark"] .rail-foot .icon-sun,
-:root:not([data-theme="light"]) .rail-foot .icon-sun { display: none; }
-:root[data-theme="dark"] .rail-foot .icon-moon,
-:root:not([data-theme="light"]) .rail-foot .icon-moon { display: block; }
+:root[data-theme="dark"] .rail-foot .icon-sun { display: none; }
+:root[data-theme="dark"] .rail-foot .icon-moon { display: block; }
+/* "System" follows the OS: the dark treatment applies only when the OS is dark. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .rail-foot .icon-sun { display: none; }
+  :root:not([data-theme]) .rail-foot .icon-moon { display: block; }
+}
 
 /* The rail's destinations: one popover beside the settings icon, so the
  * spine carries two icons instead of seven. */
@@ -715,10 +721,16 @@ body {
   box-shadow: var(--shadow);
   overflow: hidden;
 }
-:root[data-theme="dark"] .panel,
-:root:not([data-theme="light"]) .panel {
+:root[data-theme="dark"] .panel {
   background: linear-gradient(180deg, rgba(20, 34, 56, .92), rgba(9, 18, 32, .94));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 30px 60px -40px rgba(0, 0, 0, .9);
+}
+/* "System" follows the OS: the dark treatment applies only when the OS is dark. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .panel {
+    background: linear-gradient(180deg, rgba(20, 34, 56, .92), rgba(9, 18, 32, .94));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 30px 60px -40px rgba(0, 0, 0, .9);
+  }
 }
 
 .panel-head {
@@ -814,12 +826,20 @@ body {
   border: 1px solid var(--border);
   padding: 5px 11px;
 }
-:root[data-theme="dark"] .range-tabs button.active,
-:root:not([data-theme="light"]) .range-tabs button.active {
+:root[data-theme="dark"] .range-tabs button.active {
   background: rgba(50, 197, 255, .14);
   border-color: rgba(50, 197, 255, .3);
   color: var(--accent-bright);
   box-shadow: none;
+}
+/* "System" follows the OS: the dark treatment applies only when the OS is dark. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .range-tabs button.active {
+    background: rgba(50, 197, 255, .14);
+    border-color: rgba(50, 197, 255, .3);
+    color: var(--accent-bright);
+    box-shadow: none;
+  }
 }
 
 .kpi-row {

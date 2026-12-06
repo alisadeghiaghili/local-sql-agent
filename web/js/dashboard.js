@@ -604,7 +604,6 @@ export function initDashboard() {
     new MutationObserver(() => {
       renderKpis();
       renderStatusPanel();
-      syncAssistantState();
     }).observe(health, { childList: true, subtree: true });
   }
 }
