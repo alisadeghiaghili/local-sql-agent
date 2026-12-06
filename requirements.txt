@@ -20,7 +20,11 @@ fastapi>=0.111.0
 uvicorn[standard]>=0.29.0
 httpx>=0.27.0
 pydantic>=2.0
-pyyaml>=6.0
+# 6.0.4 changed how a merge key reads an anchor that itself merges: in
+# {late: {<<: *a}} with a: {<<: *base, x: 2} it now yields base's x instead of
+# a's explicit override. core/yaml_loading.py and its test rely on the override
+# winning, as the YAML merge rules say; requirements.lock already pins 6.0.3.
+pyyaml>=6.0,<6.0.4
 
 # Setup wizard
 rich>=13.0.0
