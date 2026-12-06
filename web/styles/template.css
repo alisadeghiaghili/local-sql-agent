@@ -214,6 +214,21 @@ body {
   min-width: 0;
 }
 
+/* ── Footer ─────────────────────────────────────────────────────────── */
+/* Mode provenance (live vs synthetic) and the clock. The line is small but
+   must stay: it is the only place the page says that simulated figures are
+   invented. */
+.foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 28px 22px;
+  font-size: 12px;
+  color: var(--muted);
+  min-width: 0;
+}
+
 /* ── Top bar ────────────────────────────────────────────────────────── */
 .topbar {
   position: sticky;

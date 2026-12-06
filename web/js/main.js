@@ -289,6 +289,8 @@ initDashboard();
 // The ring follows the reading position as the analyst scrolls.
 window.addEventListener("scroll", onNavScroll, { passive: true });
 setMode(state.mode);
+tickClock();
+setInterval(tickClock, 1000);
 setTimeout(() => {
   if (!healthAnswered) setHealth(null, null, null, t("systemStatusAlert"));
 }, 3000);
@@ -591,15 +593,29 @@ function promptForApiKey(message, { rejected = false } = {}) {
   $("live-key-input").focus();
 }
 
+/* ── Footer clock ──────────────────────────────────────────────────── */
+function tickClock() {
+  $("foot-time").textContent = new Date().toLocaleTimeString("fa-IR");
+}
+
 /* ── Mode switch ───────────────────────────────────────────────────── */
 function setMode(mode) {
   state.mode = mode;
   updateKeyStatus();
 
+  const foot = $("foot-mode");
   if (mode === "simulated") {
+    foot.textContent =
+      state.lang === "en"
+        ? "Demo mode — data is synthetic; no real query has run."
+        : "حالت نمایشی — داده‌ها از پیش تعریف‌شده و کاملاً مصنوعی‌اند؛ هیچ پرس‌وجوی واقعی اجرا نشده است.";
     setHealth(true, true, true, "simulated");
     hideDiagnosisBanner($("api-diagnosis"));
   } else {
+    foot.textContent =
+      state.lang === "en"
+        ? `Live API — backend: ${state.baseUrl}`
+        : `حالت زندهٔ API — بک‌اند: ${state.baseUrl}`;
     refreshHealth();
   }
 
