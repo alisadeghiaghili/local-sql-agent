@@ -300,7 +300,7 @@ setTimeout(() => {
 // the heart honest without touching anything else; noteLiveTurnAnswered()
 // corrects it sooner, the first time a real answer lands.
 setInterval(() => {
-  if (state.mode === "live") refreshHealth();
+  if (state.mode === "live") void refreshHealth();
 }, 60000);
 
 /* ── Theme / user menu ─────────────────────────────────────────────── */
@@ -505,7 +505,7 @@ function updateThemeSegment() {
 function updateThemeQuickToggle() {
   const btn = $("theme-quick-toggle");
   if (!btn) return;
-  const explicit = document.documentElement.getAttribute("data-theme");
+  const explicit = document.documentElement.dataset.theme;
   const effective = explicit
     || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   const turningToLight = effective === "dark";
@@ -522,7 +522,7 @@ function wireThemeQuickToggle() {
   const btn = $("theme-quick-toggle");
   if (!btn) return;
   btn.addEventListener("click", () => {
-    const explicit = document.documentElement.getAttribute("data-theme");
+    const explicit = document.documentElement.dataset.theme;
     const effective = explicit
       || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
     persistTheme(effective === "dark" ? "light" : "dark");
@@ -833,7 +833,7 @@ async function refreshSessionsForMode() {
   // The ring assumption chips read their option list from the rememberable
   // memory set; loading it quietly at boot (no DOM, no panel) keeps those
   // selects populated the moment a historical turn is opened.
-  loadAndRenderMemory({ quiet: true });
+  void loadAndRenderMemory({ quiet: true });
 }
 
 /** Loads *sessionId*'s transcript into the transcript pane. Stashes the
@@ -1342,38 +1342,41 @@ function recallableQuestions() {
  */
 function stepQuestionHistory(hist, key, field, questions) {
   const s = { base: hist.base, index: hist.index, snapshot: hist.snapshot.slice() };
-  if (key === "ArrowUp") {
-    if (s.index === -1) {
-      // Arm only from an EMPTY field with something to recall; otherwise the
-      // key stays native (move the caret up).
-      if (field !== "" || questions.length === 0) {
-        return { hist: s, field, handled: false };
-      }
-      s.base = field;
-      s.snapshot = questions.slice(); // captured once; index 0 = newest
-      if (s.snapshot.length === 0) return { hist: s, field, handled: false };
-      s.index = 0;
-    } else if (s.index < s.snapshot.length - 1) {
-      s.index += 1; // older
-    } else {
-      return { hist: s, field, handled: false }; // already at the oldest
+  if (key === "ArrowUp") return stepHistoryOlder(s, field, questions);
+  if (key === "ArrowDown") return stepHistoryNewer(s, field);
+  return { hist: s, field, handled: false };
+}
+/** ArrowUp: arm the recall from an empty field, or step to an older question. */
+function stepHistoryOlder(s, field, questions) {
+  if (s.index === -1) {
+    // Arm only from an EMPTY field with something to recall; otherwise the
+    // key stays native (move the caret up).
+    if (field !== "" || questions.length === 0) {
+      return { hist: s, field, handled: false };
     }
+    s.base = field;
+    s.snapshot = questions.slice(); // captured once; index 0 = newest
+    s.index = 0;
+  } else if (s.index < s.snapshot.length - 1) {
+    s.index += 1; // older
+  } else {
+    return { hist: s, field, handled: false }; // already at the oldest
+  }
+  return { hist: s, field: s.snapshot[s.index], handled: true };
+}
+/** ArrowDown: step to a newer question, or restore the pre-recall text and disarm. */
+function stepHistoryNewer(s, field) {
+  if (s.index === -1) return { hist: s, field, handled: false };
+  if (s.index > 0) {
+    s.index -= 1; // newer
     return { hist: s, field: s.snapshot[s.index], handled: true };
   }
-  if (key === "ArrowDown") {
-    if (s.index === -1) return { hist: s, field, handled: false };
-    if (s.index > 0) {
-      s.index -= 1; // newer
-      return { hist: s, field: s.snapshot[s.index], handled: true };
-    }
-    // index 0 → clear the field (restore the pre-recall text) and disarm.
-    return {
-      hist: { base: null, index: -1, snapshot: [] },
-      field: s.base || "",
-      handled: true,
-    };
-  }
-  return { hist: s, field, handled: false };
+  // index 0 -> clear the field (restore the pre-recall text) and disarm.
+  return {
+    hist: { base: null, index: -1, snapshot: [] },
+    field: s.base || "",
+    handled: true,
+  };
 }
 /** Fill #question from a recalled value, keeping the caret at its end. */
 function recallIntoField(text) {

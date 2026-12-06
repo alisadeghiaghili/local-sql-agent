@@ -906,7 +906,7 @@ body {
   stroke-width: 2;
 }
 .chart-point-halo { fill: color-mix(in srgb, var(--chart-focus) 26%, transparent); }
-.chart-point-active { r: 6; }
+.chart-point-active { r: 6px; }
 .chart-marker-line { stroke: color-mix(in srgb, var(--chart-focus) 40%, transparent); stroke-width: 1; stroke-dasharray: 3 4; }
 .chart-empty-line { stroke: var(--chart-grid); stroke-width: 1.5; stroke-dasharray: 5 6; }
 .chart-empty-text { fill: var(--faint); font-size: 12px; }

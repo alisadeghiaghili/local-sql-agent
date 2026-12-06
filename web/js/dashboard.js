@@ -129,7 +129,7 @@ function renderKpis() {
     ? `${num(Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length))} ms`
     : "—";
 
-  const rows = sumBy(turns, (turn) => (turn.result ? Number(turn.result.row_count) : NaN));
+  const rows = sumBy(turns, (turn) => (turn.result ? Number(turn.result.row_count) : Number.NaN));
   $("kpi-rows").textContent = turns.some((turn) => turn.result) ? num(rows) : "—";
 
   const health = healthFacts();

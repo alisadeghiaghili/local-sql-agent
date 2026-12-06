@@ -88,105 +88,119 @@ export function renderAssumptions(assumptions, onEditAssumption, onPin, ringOpti
   if (!assumptions || assumptions.length === 0) return null;
   const wrap = document.createElement("div");
   wrap.className = "assumptions";
-
-  for (const a of assumptions) {
-    const chip = document.createElement("span");
-    chip.className = "chip";
-    chip.dataset.source = a.source;
-
-    const field = document.createElement("span");
-    field.className = "chip-field";
-    field.textContent = a.field + ":";
-    chip.appendChild(field);
-
-    // A field the same turn also offers as a clarification select is
-    // shown READ-ONLY here (value + source tag): the clarification is
-    // the single place to change it. Without this, a default-sourced
-    // ring/measure produced two selects asking the same question —
-    // one in the chip, one in the clarification — which read as a bug.
-    const isClarified = clarifiedFields != null && clarifiedFields.has(a.field);
-
-    // The `ring` (تالار) field, when its closed option set is known, is a
-    // <select> — the same control as the memory panel's ring field — rather
-    // than a text value + inline editor. Applying is on-change: picking a
-    // ring is the only thing this control does, so there is no separate
-    // apply/cancel step. Other fields (and a ring with no known options)
-    // keep the existing text value + edit button below.
-    const useRingSelect = !isClarified && a.editable && a.field === "ring"
-      && Array.isArray(ringOptions) && ringOptions.length > 0;
-    if (useRingSelect) {
-      const select = document.createElement("select");
-      select.className = "chip-select";
-      select.setAttribute("aria-label", `تغییر «${a.field}»`);
-      const opts = ringOptions.includes(a.value) ? ringOptions : [a.value, ...ringOptions];
-      for (const opt of opts) {
-        const o = document.createElement("option");
-        o.value = opt;
-        o.textContent = opt;
-        o.selected = opt === a.value;
-        select.appendChild(o);
-      }
-      select.addEventListener("change", () => {
-        if (select.value !== a.value) onEditAssumption(a.field, select.value);
-      });
-      chip.appendChild(select);
-    } else {
-      const value = document.createElement("span");
-      value.className = "chip-value";
-      value.textContent = a.value;
-      chip.appendChild(value);
-    }
-
-    const src = document.createElement("span");
-    src.className = "chip-source";
-    src.textContent = SOURCE_LABELS[a.source] || a.source;
-    chip.appendChild(src);
-
-    if (isClarified) {
-      // No controls at all: the clarification select below is the
-      // single place to change this value, an edit button would be a
-      // second path to the same action, and pinning is withheld too —
-      // a clarified value is still a DEFAULT guess the user has not
-      // confirmed, and "pin this" must never be offered on a guess.
-    } else if (a.editable) {
-      // A ring chip already edits itself through the <select> above; a
-      // separate edit button would be a redundant second path to the same
-      // action. Other editable fields still get the inline text editor.
-      if (!useRingSelect) {
-        const editBtn = document.createElement("button");
-        editBtn.type = "button";
-        editBtn.className = "chip-edit-btn";
-        editBtn.setAttribute("aria-label", `ویرایش مفروضهٔ ${a.field}`);
-        editBtn.appendChild(icon("edit", { size: 14 }));
-        editBtn.addEventListener("click", () => openEditor(chip, a, onEditAssumption));
-        chip.appendChild(editBtn);
-      }
-
-      // "Pin this" — the ONLY way memory gets created (never inferred).
-      // Not offered on a chip that is ALREADY memory-sourced: re-pinning
-      // its own current value is a no-op the analyst has no use for.
-      if (onPin && a.source !== "memory") {
-        const pinBtn = document.createElement("button");
-        pinBtn.type = "button";
-        pinBtn.className = "chip-pin-btn";
-        pinBtn.setAttribute("aria-label", `به‌خاطر سپردن «${a.field}: ${a.value}» به‌عنوان اولویت ثابت`);
-        pinBtn.title = "این مقدار را برای گفتگوهای بعدی هم به‌خاطر بسپار";
-        pinBtn.appendChild(icon("pin", { size: 14 }));
-        pinBtn.addEventListener("click", () => onPin(a.field, a.value));
-        chip.appendChild(pinBtn);
-      }
-    } else {
-      const lock = document.createElement("span");
-      lock.className = "chip-noneditable-mark";
-      lock.setAttribute("aria-hidden", "true");
-      lock.title = "این مفروضه توسط قانون سامانه تعیین شده و قابل‌ویرایش نیست";
-      lock.appendChild(icon("shield", { size: 14 }));
-      chip.appendChild(lock);
-    }
-
-    wrap.appendChild(chip);
-  }
+  const ctx = { onEditAssumption, onPin, ringOptions, clarifiedFields };
+  for (const a of assumptions) wrap.appendChild(buildChip(a, ctx));
   return wrap;
+}
+
+/** Builds one assumption chip: field, value (or ring select), source tag, controls. */
+function buildChip(a, ctx) {
+  const { onEditAssumption, onPin, ringOptions, clarifiedFields } = ctx;
+  const chip = document.createElement("span");
+  chip.className = "chip";
+  chip.dataset.source = a.source;
+
+  const field = document.createElement("span");
+  field.className = "chip-field";
+  field.textContent = a.field + ":";
+  chip.appendChild(field);
+
+  // A field the same turn also offers as a clarification select is
+  // shown READ-ONLY here (value + source tag): the clarification is
+  // the single place to change it. Without this, a default-sourced
+  // ring/measure produced two selects asking the same question —
+  // one in the chip, one in the clarification — which read as a bug.
+  const isClarified = clarifiedFields != null && clarifiedFields.has(a.field);
+
+  // The `ring` field, when its closed option set is known, is a <select>
+  // (same control as the memory panel's ring field) applied on change.
+  // Other fields (and a ring with no known options) keep the text value
+  // + edit button.
+  const useRingSelect = !isClarified && a.editable && a.field === "ring"
+    && Array.isArray(ringOptions) && ringOptions.length > 0;
+  chip.appendChild(useRingSelect
+    ? buildRingSelect(a, ringOptions, onEditAssumption)
+    : buildValueSpan(a));
+
+  const src = document.createElement("span");
+  src.className = "chip-source";
+  src.textContent = SOURCE_LABELS[a.source] || a.source;
+  chip.appendChild(src);
+
+  appendChipControls(chip, a, { isClarified, useRingSelect, onEditAssumption, onPin });
+  return chip;
+}
+
+function buildValueSpan(a) {
+  const value = document.createElement("span");
+  value.className = "chip-value";
+  value.textContent = a.value;
+  return value;
+}
+
+function buildRingSelect(a, ringOptions, onEditAssumption) {
+  const select = document.createElement("select");
+  select.className = "chip-select";
+  select.setAttribute("aria-label", `تغییر «${a.field}»`);
+  const opts = ringOptions.includes(a.value) ? ringOptions : [a.value, ...ringOptions];
+  for (const opt of opts) {
+    const o = document.createElement("option");
+    o.value = opt;
+    o.textContent = opt;
+    o.selected = opt === a.value;
+    select.appendChild(o);
+  }
+  select.addEventListener("change", () => {
+    if (select.value !== a.value) onEditAssumption(a.field, select.value);
+  });
+  return select;
+}
+
+/** Edit / pin / lock controls. A clarified chip gets none: the clarification
+ *  select is the single place to change it, and pinning is withheld because a
+ *  clarified value is still an unconfirmed DEFAULT guess. */
+function appendChipControls(chip, a, ctx) {
+  if (ctx.isClarified) return;
+  if (!a.editable) {
+    chip.appendChild(buildLockMark());
+    return;
+  }
+  // A ring chip already edits itself through its <select>; a separate edit
+  // button would be a redundant second path to the same action.
+  if (!ctx.useRingSelect) chip.appendChild(buildEditButton(chip, a, ctx.onEditAssumption));
+  // "Pin this" is the ONLY way memory gets created (never inferred), and is
+  // not offered on a chip that is ALREADY memory-sourced.
+  if (ctx.onPin && a.source !== "memory") chip.appendChild(buildPinButton(a, ctx.onPin));
+}
+
+function buildEditButton(chip, a, onEditAssumption) {
+  const editBtn = document.createElement("button");
+  editBtn.type = "button";
+  editBtn.className = "chip-edit-btn";
+  editBtn.setAttribute("aria-label", `ویرایش مفروضهٔ ${a.field}`);
+  editBtn.appendChild(icon("edit", { size: 14 }));
+  editBtn.addEventListener("click", () => openEditor(chip, a, onEditAssumption));
+  return editBtn;
+}
+
+function buildPinButton(a, onPin) {
+  const pinBtn = document.createElement("button");
+  pinBtn.type = "button";
+  pinBtn.className = "chip-pin-btn";
+  pinBtn.setAttribute("aria-label", `به‌خاطر سپردن «${a.field}: ${a.value}» به‌عنوان اولویت ثابت`);
+  pinBtn.title = "این مقدار را برای گفتگوهای بعدی هم به‌خاطر بسپار";
+  pinBtn.appendChild(icon("pin", { size: 14 }));
+  pinBtn.addEventListener("click", () => onPin(a.field, a.value));
+  return pinBtn;
+}
+
+function buildLockMark() {
+  const lock = document.createElement("span");
+  lock.className = "chip-noneditable-mark";
+  lock.setAttribute("aria-hidden", "true");
+  lock.title = "این مفروضه توسط قانون سامانه تعیین شده و قابل‌ویرایش نیست";
+  lock.appendChild(icon("shield", { size: 14 }));
+  return lock;
 }
 
 function openEditor(chipEl, assumption, onEditAssumption) {
