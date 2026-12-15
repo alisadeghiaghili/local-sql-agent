@@ -7,6 +7,29 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [6.19.0] — 2026-12-06
+
+The analyst workspace is redesigned (PR #275), and PyYAML is kept below 6.0.4, a release that resolves YAML merge keys differently (PR #276). No server code changed.
+
+### Added
+
+- **A redesigned analyst workspace (`web/index.html`, `web/styles/template.css`, `web/js/dashboard.js`, `web/js/navigator.js`) (PR #275).** A rail and a conversation navigator, a dashboard, light and dark palettes built on the design tokens (`web/styles/tokens.css`), a self-hosted Inter for Latin text (`web/assets/fonts/inter-var.woff2`; Persian text stays in Vazirmatn), the interpret toggle as a button inside the question field, and restyled answer cards. The default theme stays System, and a simulated session still says in the footer that its figures are synthetic. The question field has an accessible name.
+  - **Tests.** `tests/web_ui` follows the new markup; no test was deleted, skipped or marked `xfail`. The workspace was not checked by hand in a browser in right-to-left and left-to-right layouts or in the light theme.
+
+### Changed
+
+- **`requirements.txt` keeps PyYAML below 6.0.4 (PR #276).** 6.0.4 resolves a merge key whose anchor itself merges differently: with `a: {<<: *base, x: 2}` and `late: {<<: *a, k: 1}`, 6.0.3 gives `{x: 2, k: 1}` and 6.0.4 gives `{x: 1, k: 1}`, so the explicit override loses to the base value. `core/yaml_loading.py` and its test rely on the override winning, as the YAML merge rules say. After 6.0.4 was published, every CI leg that installs `requirements.txt` without the lock file failed `tests/test_yaml_loading.py`. `requirements.lock` already pinned 6.0.3 and is unchanged. The cap is a stopgap until it is settled whether 6.0.4's result is a bug or an intended change to the merge rules.
+
+### Documentation
+
+- **`docs/design/DESIGN.md` publishes the 25 shipped token values (PR #275).** `web/styles/tokens.css` stays the source of truth.
+- **The upgrade checklist runs to 6.19.0.** Step 34 is new (`docs/deployment-runbook.md` section 17; part 4 of `docs/en/getting-started.md` and `docs/fa/getting-started.md`), and the steps after it move up by one.
+
+### Upgrading
+
+- **Deploy the whole `web/` directory (PR #275).** The workspace adds `web/js/dashboard.js`, `web/js/navigator.js`, `web/styles/template.css` and the assets `web/assets/fonts/inter-var.woff2`, `web/assets/favicon.svg`, `web/assets/brain.png` and `web/assets/brain22.png`. A copy without `web/assets/fonts/` still runs, but Latin text falls back to Segoe UI or Tahoma. Open the workspace once in each language and theme before you roll it out. No setting changes, no file format changes and `requirements.lock` has no new pin.
+- **PyYAML stays on 6.0.3 (PR #276).** `pip install -r requirements.txt` now stops below 6.0.4; an installation from `requirements.lock` is already on 6.0.3. Do not move it to 6.0.4 by hand.
+
 ## [6.18.0] — 2026-11-17
 
 **Issues fixed:** #255 (warehouse connections stayed open after a query and after the program stopped); #242 and #252 (the setup wizard wrote an empty `aliases.yaml` and an empty `examples.yaml`). The rest is hardening: the SQL guard's CTE and row-cap handling, the retrieval prompt's parity with the static prompt, and a SonarQube quality gate in CI.

@@ -560,7 +560,7 @@ local-sql-agent/
 ├── docs/
 │   ├── api-contract-v2.md    #   the frozen conversational-session contract
 │   ├── admin-panel-architecture.md  # design of the admin panel
-│   ├── deployment-runbook.md #   first install in order, preflight reference (§3.1), several data sources (§16), upgrading from 6.0 to 6.18.0 (§17), accuracy gate and table-selection recall (§18), sharing diagnostics safely (§19), latency and the prefix-cache warm-up (§20)
+│   ├── deployment-runbook.md #   first install in order, preflight reference (§3.1), several data sources (§16), upgrading from 6.0 to 6.19.0 (§17), accuracy gate and table-selection recall (§18), sharing diagnostics safely (§19), latency and the prefix-cache warm-up (§20)
 │   ├── db-hardening.md       #   server-side hardening for the DBA
 │   ├── dba/                  #   read-only diagnostic kit for the DBA
 │   ├── design/               #   decision records: DATASOURCES.md, TABLE-NAMES.md, RETRIEVAL.md, UI design
